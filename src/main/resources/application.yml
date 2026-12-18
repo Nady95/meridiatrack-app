@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: meridiatrack-app
+  ai:
+    mcp:
+      server:
+        name: backlog-mcp
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
+        annotation-scanner:
+          enabled: true
+
+server:
+  port: 8080
+
+backlog:
+  storage:
+    # Chemin du fichier JSON des user stories, relatif au répertoire de lancement.
+    path: backlog/backlog.json
+
+meridiatrack:
+  storage:
+    # Chemin du fichier JSON des colis et événements de suivi, relatif au répertoire de lancement.
+    path: data/parcels.json

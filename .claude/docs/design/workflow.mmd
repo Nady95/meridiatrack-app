@@ -1,0 +1,66 @@
+flowchart TD
+    U(["👤 Utilisateur"])
+
+    subgraph PLAN["/sprint-planning"]
+        PO["product-owner<br/>sélectionne les stories<br/>+ critères d'acceptation"]
+        SM1["scrum-master<br/>découpe en tâches T-xx"]
+        SPRINT[("sprint/current-sprint.md")]
+        GATE{"Validation<br/>explicite ?"}
+    end
+
+    subgraph DEV["Développement (orchestré par la session principale)"]
+        API["dev-api<br/>écrit src/main"]
+        HOOK["Hook PostToolUse<br/>mvn clean compile"]
+        TESTS["dev-tests<br/>écrit src/test<br/>mvn verify"]
+        E2E["dev-tests : T-16<br/>vérif. HTTP MCP<br/>port 18080, jar hors target/"]
+        QUAL["dev-qualite<br/>revue + CLAUDE.md<br/>Edit seulement"]
+    end
+
+    subgraph MCP["Serveur MCP backlog-mcp :8080"]
+        TOOLS["list_stories · create_story<br/>update_story_status · delete_story<br/>sprint_summary"]
+        BACKLOG[("backlog/backlog.json")]
+    end
+
+    SPEC[(".claude/docs/specs<br/>spec MVP + décisions")]
+
+    subgraph DAILY["/daily"]
+        SM2["scrum-master<br/>lit sprint/ + code<br/>fait · à faire · blocages"]
+        ARB{"Arbitrage<br/>nécessaire ?"}
+    end
+
+    subgraph REVIEW["/sprint-review"]
+        RT["dev-tests<br/>tous les critères validés ?"]
+        RQ["dev-qualite<br/>code propre et documenté ?"]
+        RS["scrum-master<br/>compte rendu de démo"]
+    end
+
+    subgraph RETRO["/retro"]
+        SM3["scrum-master<br/>bilan + 1 action mesurable"]
+        RETROMD[("sprint/retro.md")]
+    end
+
+    U -->|lance| PO
+    SPEC -.->|lu par| PO
+    BACKLOG -.->|lu par| PO
+    PO --> SM1 --> SPRINT --> GATE
+    GATE -->|non : ajuster| PO
+    GATE -->|oui| API
+
+    API -->|chaque Edit/Write| HOOK
+    HOOK -->|échec : corriger| API
+    API --> TESTS
+    TESTS -->|bug signalé| API
+    TESTS --> E2E --> QUAL
+
+    API -. "story démarrée : IN_PROGRESS" .-> TOOLS
+    TESTS -. "tests verts : DONE" .-> TOOLS
+    TOOLS <--> BACKLOG
+
+    DEV -.->|en cours de sprint| SM2
+    SM2 -->|met à jour| SPRINT
+    SM2 --> ARB
+    ARB -->|oui| U
+    U -->|décision| DEV
+
+    QUAL --> RT --> RQ --> RS --> SM3 --> RETROMD
+    RETROMD -.->|sprint suivant| PO

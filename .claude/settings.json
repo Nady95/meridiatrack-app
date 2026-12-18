@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "mvn -q clean compile >&2 || exit 2" }
+        ]
+      }
+    ]
+  }
+}
